@@ -57,7 +57,7 @@ from . import yourfolders
 log = logging.getLogger("inboxrake.snooze")
 
 FOLDER = "Snoozed"
-ALT_FOLDER = "Inboxrake Snoozed"    # when a folder of that name is somebody else's
+ALT_FOLDER = "Inboxrake Snoozed"    # when that name is somebody else's or refused
 MAX_TRIES = 3                       # failed returns to one folder before the inbox
 RETRY_AFTER = 300                   # s a failing return waits before it is tried again
 ACTION = "snooze"                   # the job-queue action (mailops.JOB_ACTIONS)
@@ -233,8 +233,10 @@ def _make_folder(conn, acc, pairs) -> str:
             acc.folder_roles["snoozed"] = new
             log.info("created the Snoozed folder")
             return new
-        if b"ALREADYEXISTS" not in text.upper():
-            break
+        # taken, or a name the server keeps for itself (Proton refuses
+        # "Snoozed", its own folder's name): the next name is tried
+        log.info("the server refused a Snoozed folder name (%s)",
+                 "exists" if b"ALREADYEXISTS" in text.upper() else "refused")
     raise RuntimeError(mailops.coded(mailops.SNOOZE_CANNOT_CREATE,
                                      folder=FOLDER))
 

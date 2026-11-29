@@ -842,7 +842,9 @@ namespace; on Proton Bridge below `Folders/`, so it is `Folders/Snoozed`), and
 remembers which folder it made: only that folder is the Snoozed folder. A folder
 that merely has the name - one of your own, or one your server owns - is never
 taken for it and keeps showing up in scans and Your folders as before (Inboxrake
-then makes `Inboxrake Snoozed` beside it). The mail's record is written before
+then makes `Inboxrake Snoozed` beside it). So does a server that keeps the name
+for itself: Proton has its own Snoozed folder, so on Proton Bridge it is
+`Folders/Inboxrake Snoozed`. The mail's record is written before
 the mail moves, so a restart in the middle of a move strands nothing. At the
 time you picked, each mail goes back to the folder it came
 from (the inbox when that folder is gone), **unread**, on top. Pinned mails are

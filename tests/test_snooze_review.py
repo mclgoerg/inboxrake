@@ -43,6 +43,17 @@ class BridgeFake(FakeIMAP):
         return super().create(qname)
 
 
+class ProtonFake(BridgeFake):
+    """Proton Bridge with Proton's own rule on top: "Snoozed" is the name of
+    Proton's built-in folder, and the API refuses it as a folder of yours."""
+
+    def create(self, qname):
+        self.tried = [*getattr(self, "tried", []), qname.strip('"')]
+        if qname.strip('"').split("/")[-1].casefold() == "snoozed":
+            return "NO", [b"422 POST /core/v4/labels: Invalid name (Code=2011)"]
+        return super().create(qname)
+
+
 @pytest.fixture
 def bridge(monkeypatch):
     fake = BridgeFake({
@@ -66,6 +77,28 @@ def test_on_proton_bridge_the_folder_is_made_below_folders(bridge):
     # no attempt at the top level that Bridge refuses
     assert [c[1] for c in bridge.commands if c[0] == "CREATE"] == [
         "Folders/Snoozed"]
+
+
+def test_on_proton_the_refused_name_falls_back_to_inboxrake_snoozed(monkeypatch):
+    fake = ProtonFake({
+        "INBOX": [mail(1, DEALS), mail(2, DEALS), mail(3, PAT)],
+        "Folders": [], "Labels": [], "Sent": [], "Trash": [], "Spam": [],
+    }, renumber=True, copyuid=True)
+    fake.noselect["Folders"] = "\\Noselect"
+    fake.noselect["Labels"] = "\\Noselect"
+    monkeypatch.setattr(mailops, "connect", lambda cfg, name=None: fake)
+    scan()
+    snooze_deals()
+    assert fake.tried == ["Folders/Snoozed", "Folders/Inboxrake Snoozed"]
+    assert "Folders/Snoozed" not in fake.mailbox
+    assert subjects(fake, "Folders/Inboxrake Snoozed") == ["Subject 1",
+                                                           "Subject 2"]
+    assert snoozestore.folder_of(acc().name) == "Folders/Inboxrake Snoozed"
+    snoozestore._cache.clear()                      # a fresh process
+    out = snooze.release(acc(), None, due=far())
+    assert out["returned"] == 2
+    assert sorted(subjects(fake, "INBOX")) == ["Subject 1", "Subject 2",
+                                                "Subject 3"]
 
 
 def test_the_bridge_folder_is_the_role_folder_locked_and_out_of_the_scans(bridge):
