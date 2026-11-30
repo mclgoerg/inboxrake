@@ -751,6 +751,26 @@ def test_is_expired_lists_every_reason_in_all_mail(stale):
     assert plain > 3                          # the word did narrow the list
 
 
+def test_expired_with_reasons_keeps_only_those_reasons(stale):
+    # what "Open in All mail" asks for when only some rows are ticked
+    res = client.get("/api/mails", params={"q": "expired:offers"}).json()
+    assert [m["subject"] for m in res["mails"]] == ["Deal ends at midnight"]
+    assert res["ignored"] == []
+    res = client.get("/api/mails", params={"q": "expired:codes,offers"}).json()
+    assert sorted(m["subject"] for m in res["mails"]) == [
+        "Deal ends at midnight", "Your sign-in code"]
+    # a reason without mail keeps nothing; it narrows with the other words
+    assert client.get("/api/mails", params={"q": "expired:events"}
+                      ).json()["total"] == 0
+    assert client.get("/api/mails", params={
+        "q": "expired:codes,offers from:deals@shop.example"}).json()["total"] == 1
+    # an unknown reason is no filter word: plain text, which matches nothing
+    f = mailops.parse_mail_query("expired:offers,bogus")
+    assert f["expired_reasons"] == set() and f["text"] == ["expired:offers,bogus"]
+    assert mailops.parse_mail_query("expired:ooo expired:bounces")[
+        "expired_reasons"] == {"ooo", "bounces"}
+
+
 def test_the_kept_view_lists_the_receipts(stale):
     res = client.get("/api/mails", params={"finding": pastdate.KEPT_VIEW}
                      ).json()

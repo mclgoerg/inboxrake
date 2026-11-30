@@ -779,6 +779,14 @@ def auto_handles(acc, now: float | None = None) -> frozenset:
                      if reason in AUTO_REASONS)
 
 
+def reason_handles(acc, reasons, now: float | None = None) -> frozenset:
+    """(folder, uid) of the listed mail with one of these reasons: what the
+    mail filter word `expired:<reason>,...` keeps (the sheet's ticked rows)."""
+    wanted = set(reasons)
+    return frozenset(h for h, (reason, _size) in _cached(acc, now)[
+        "flagged"].items() if reason in wanted)
+
+
 def kept_handles(acc, now: float | None = None) -> frozenset:
     """(folder, uid) of the receipts, invoices and bookings that are kept."""
     return frozenset(_cached(acc, now)["kept"])

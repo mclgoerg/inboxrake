@@ -638,6 +638,10 @@ def _list_mails(ctx: Ctx, args: ListMailsIn) -> dict:
             # is:auto too (out-of-office and bounce subjects)
             raise ToolError(
                 "is:auto reads subject lines, which this token may not see.")
+        if not ctx.subjects and parsed["expired_reasons"]:
+            # expired: is is:expired narrowed to some of its reasons
+            raise ToolError(
+                "expired: reads subject lines, which this token may not see.")
         if not ctx.subjects and parsed["kinds"]:
             # kind: is decided from the subject line, like is:expired
             raise ToolError(

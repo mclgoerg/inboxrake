@@ -507,7 +507,7 @@ usual Trash confirm (protected senders skipped, Undo afterwards); the x
 
 ### Mail past its date
 
-<small class="where">Overview → Next steps (one more line) · All mail → `is:expired`, `is:auto`</small>
+<small class="where">Overview → Next steps (one more line) · All mail → `is:expired`, `expired:`, `is:auto`</small>
 
 Some mail is only useful until a date. Under the suggestions, Next steps gets
 one more line, **Mail past its date** (like the subscriptions line: only a
@@ -566,8 +566,9 @@ notice): "Automatic reply: Your application for …" stays.
 **Move N to Trash…** is the same per-mail step as All mail's
 "Trash selected": the usual confirm (with the Keep-safe box on a big move - the
 "Account & security mails" class stays off by default), the background job and
-Undo. **Open in All mail** shows the list with the filter word `is:expired`
-(every reason, ticked or not; it narrows with other per-mail words, see
+Undo. **Open in All mail** shows the mails of the ticked rows (`expired:events`,
+`expired:codes,offers`, ...); with every row or none ticked it shows the whole
+list, `is:expired` (it narrows with other per-mail words, see
 [Filter syntax](filters.md)); `is:auto` is the same list narrowed to the
 automatic mail (out-of-office replies, delivery failures, read receipts and
 calendar answers), and the filter builder's "automatic mail" button writes it.
@@ -842,7 +843,9 @@ namespace; on Proton Bridge below `Folders/`, so it is `Folders/Snoozed`), and
 remembers which folder it made: only that folder is the Snoozed folder. A folder
 that merely has the name - one of your own, or one your server owns - is never
 taken for it and keeps showing up in scans and Your folders as before (Inboxrake
-then makes `Inboxrake Snoozed` beside it). The mail's record is written before
+then makes `Inboxrake Snoozed` beside it). So does a server that keeps the name
+for itself: Proton has its own Snoozed folder, so on Proton Bridge it is
+`Folders/Inboxrake Snoozed`. The mail's record is written before
 the mail moves, so a restart in the middle of a move strands nothing. At the
 time you picked, each mail goes back to the folder it came
 from (the inbox when that folder is gone), **unread**, on top. Pinned mails are
