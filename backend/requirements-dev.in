@@ -1,5 +1,5 @@
 -r requirements.in
 -c requirements.txt
 pytest>=9.2.0
-httpx>=0.28.1
-hypothesis>=6.170.16
+httpx>=0.29.0
+hypothesis>=6.170.17
