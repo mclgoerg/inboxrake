@@ -675,6 +675,9 @@ def test_the_mail_word_is_not_a_group_or_rule_word():
     r = client.post("/api/rules", json={
         "name": "x", "query": "is:auto", "action": "trash"})
     assert r.status_code == 400, r.text
+    r = client.post("/api/rules", json={
+        "name": "x", "query": "expired:ooo", "action": "trash"})
+    assert r.status_code == 400, r.text
 
 
 def test_an_assistant_without_subject_access_cannot_ask_for_is_auto(autobox):

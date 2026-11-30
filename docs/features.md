@@ -507,7 +507,7 @@ usual Trash confirm (protected senders skipped, Undo afterwards); the x
 
 ### Mail past its date
 
-<small class="where">Overview → Next steps (one more line) · All mail → `is:expired`, `is:auto`</small>
+<small class="where">Overview → Next steps (one more line) · All mail → `is:expired`, `expired:`, `is:auto`</small>
 
 Some mail is only useful until a date. Under the suggestions, Next steps gets
 one more line, **Mail past its date** (like the subscriptions line: only a
