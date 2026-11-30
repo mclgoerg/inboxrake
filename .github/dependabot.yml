@@ -1,44 +1,35 @@
 version: 2
+# Every ecosystem's version updates come together in ONE pull request a week
+# (a multi-ecosystem group), so main needs one CI run for all of them.
+# .github/workflows/dependabot-auto-merge.yml merges that PR once the required
+# checks pass, unless it carries a major update. Security updates still come
+# as their own PRs.
+multi-ecosystem-groups:
+  weekly:
+    schedule:
+      interval: weekly
 updates:
   - package-ecosystem: npm
     directory: /frontend
-    schedule:
-      interval: weekly
-    groups:
-      npm-all:
-        patterns: ["*"]
+    patterns: ["*"]
+    multi-ecosystem-group: weekly
   - package-ecosystem: npm
     directory: /website
-    schedule:
-      interval: weekly
-    groups:
-      npm-all:
-        patterns: ["*"]
+    patterns: ["*"]
+    multi-ecosystem-group: weekly
   - package-ecosystem: npm
     directory: /scripts/demo-bundle
-    schedule:
-      interval: weekly
-    groups:
-      all:
-        patterns: ["*"]
+    patterns: ["*"]
+    multi-ecosystem-group: weekly
   - package-ecosystem: pip
     directory: /backend
-    schedule:
-      interval: weekly
-    groups:
-      all:
-        patterns: ["*"]
+    patterns: ["*"]
+    multi-ecosystem-group: weekly
   - package-ecosystem: github-actions
     directory: /
-    schedule:
-      interval: weekly
-    groups:
-      all:
-        patterns: ["*"]
+    patterns: ["*"]
+    multi-ecosystem-group: weekly
   - package-ecosystem: docker
     directory: /
-    schedule:
-      interval: weekly
-    groups:
-      all:
-        patterns: ["*"]
+    patterns: ["*"]
+    multi-ecosystem-group: weekly

@@ -1,0 +1,47 @@
+name: Dependabot auto-merge
+
+# Turns on GitHub's auto-merge for Dependabot's weekly PR (see
+# .github/dependabot.yml): it is squash-merged as soon as every required check
+# passes and the branch is up to date with main. A PR with a major update is
+# left for a person. The commit message is the PR title plus one fixed line -
+# never the PR body, whose third-party release notes are not ours to put into
+# main's history.
+#
+# Caveat: a merge done by auto-merge enabled with GITHUB_TOKEN does not start
+# the push workflows on main (CI image, release-please); the next normal merge
+# picks the change up.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    # Dependabot's branches in this repo (a fork cannot push here);
+    # fetch-metadata below also refuses any PR Dependabot did not open
+    if: >-
+      startsWith(github.head_ref, 'dependabot/')
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.repository == 'mclgoerg/inboxrake'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      # update-type is the highest semver change of the PR's updates
+      - name: Auto-merge when no update in it is a major one
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        run: >-
+          gh pr merge --auto --squash "$PR_URL"
+          --subject "$PR_TITLE (#$PR_NUMBER)"
+          --body "Dependabot version updates - versions and release notes are in the PR."
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}

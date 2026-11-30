@@ -102,7 +102,11 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/app \
 ```
 
 The dev file constrains itself to `requirements.txt` (`-c`), so both lockfiles always agree on shared pins (`tests/test_lockfiles.py` enforces it). Add `--upgrade` to refresh every pin. Dependabot understands the
-pip-compile pair and bumps both files.
+pip-compile pair and bumps both files. Its version updates for every
+ecosystem come as one PR a week (`.github/dependabot.yml`), which
+`.github/workflows/dependabot-auto-merge.yml` squash-merges once the required
+checks pass - unless it carries a major update, which waits for a person. If
+main moved meanwhile, the PR waits for "Update branch" (or `@dependabot rebase`).
 
 No IMAP server or network is needed - the backend suite runs against an
 in-memory fake IMAP server (`tests/conftest.py`).
