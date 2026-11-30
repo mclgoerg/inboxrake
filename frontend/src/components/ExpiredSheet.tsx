@@ -64,6 +64,14 @@ export function useExpiredPick(data: ExpiredResp) {
   return { reasons, off, chosen, n, toggle };
 }
 
+/** The All mail query of "Open in All mail": the ticked reasons only
+ *  (`expired:events,offers`), or `is:expired` when every reason or none is
+ *  ticked (then the link shows the whole list). */
+export function expiredQuery(reasons: Reasons, chosen: Reasons): string {
+  return chosen.length && chosen.length < reasons.length
+    ? `expired:${chosen.map((r) => r.id).join(",")}` : "is:expired";
+}
+
 /** "Move N to Trash…": fetches the ticked mails and hands them to the app's
  *  per-mail Trash step (its confirm, Undo, Activity entry). `move` resolves
  *  how many mails went (0 = none: declined, nothing left, or an error). */
@@ -198,8 +206,8 @@ export function ExpiredSheet({ data, onClose, onOpenAllMail, onShowKept,
   onMoved }: {
   data: ExpiredResp;
   onClose: () => void;
-  /** Open All mail with `is:expired` (every reason, ticked or not). */
-  onOpenAllMail: () => void;
+  /** Open All mail with this query: the ticked reasons (`expiredQuery`). */
+  onOpenAllMail: (query: string) => void;
   /** Open All mail narrowed to the kept receipts. */
   onShowKept: () => void;
   /** The mails are on their way to Trash (a background job). */
@@ -210,6 +218,7 @@ export function ExpiredSheet({ data, onClose, onOpenAllMail, onShowKept,
   const { reasons, off, chosen, n, toggle } = useExpiredPick(data);
   const { move: moveChosen, busy } = useExpiredMove(chosen, onMoved, onClose);
   const move = () => { void moveChosen(); };
+  const openAll = () => onOpenAllMail(expiredQuery(reasons, chosen));
   const moveLabel = t("past.move", { n });
   return (
     <Modal onClose={onClose} size="md" label={t("past.title")}>
@@ -227,7 +236,7 @@ export function ExpiredSheet({ data, onClose, onOpenAllMail, onShowKept,
               {moveLabel}</Button>
             <p className="text-center type-meta text-muted">
               {t("past.undo_note")}{" "}
-              <button type="button" onClick={onOpenAllMail}
+              <button type="button" onClick={openAll}
                 className={`${LINK_ACCENT} coarse:block coarse:min-h-11
                   coarse:w-full`}>
                 {t("past.open_all")}</button>
@@ -238,7 +247,7 @@ export function ExpiredSheet({ data, onClose, onOpenAllMail, onShowKept,
       {!phone && (
         <div className="flex items-center gap-3 border-t border-line px-5
           py-3">
-          <button type="button" onClick={onOpenAllMail}
+          <button type="button" onClick={openAll}
             className={LINK_ACCENT}>{t("past.open_all")}</button>
           <span className="flex-1" />
           <Button variant="secondary" onClick={onClose}>{t("Cancel")}</Button>

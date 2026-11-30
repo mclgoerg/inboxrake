@@ -69,6 +69,24 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); setLang("en"); vi.unstubAllGlobals(); });
 
+test("Open in All mail follows the ticks: one row, every row, none", () => {
+  show();
+  const open = () => fireEvent.click(
+    screen.getByRole("button", { name: "Open in All mail" }));
+  for (const name of [/sign-in codes/i, /parcels/i]) fireEvent.click(row(name));
+  open();
+  expect(onOpenAllMail).toHaveBeenLastCalledWith("expired:events");
+  fireEvent.click(row(/sign-in codes/i));
+  fireEvent.click(row(/parcels/i));
+  fireEvent.click(row(/offers/i));
+  open();                                     // every row ticked
+  expect(onOpenAllMail).toHaveBeenLastCalledWith("is:expired");
+  for (const name of [/sign-in codes/i, /parcels/i, /appointments/i,
+    /offers/i]) fireEvent.click(row(name));
+  open();                                     // nothing ticked: the whole list
+  expect(onOpenAllMail).toHaveBeenLastCalledWith("is:expired");
+});
+
 test("one row per reason with its count and size; offers start unticked; " +
   "the Kept note and the footer", () => {
   show();
@@ -127,6 +145,8 @@ test("Open in All mail, Show them and Cancel hand over to the app", () => {
   show();
   fireEvent.click(screen.getByRole("button", { name: "Open in All mail" }));
   expect(onOpenAllMail).toHaveBeenCalledTimes(1);
+  // only the ticked rows (offers start unticked)
+  expect(onOpenAllMail).toHaveBeenLastCalledWith("expired:codes,parcels,events");
   fireEvent.click(screen.getByRole("button", { name: "Show them" }));
   expect(onShowKept).toHaveBeenCalledTimes(1);
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));

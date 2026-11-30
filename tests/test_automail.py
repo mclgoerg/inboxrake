@@ -688,6 +688,18 @@ def test_an_assistant_without_subject_access_cannot_ask_for_is_auto(autobox):
         "/api/mails", params={"q": "is:auto"}).json()["total"]
 
 
+def test_an_assistant_without_subject_access_cannot_ask_for_expired_reasons(
+        autobox):
+    acc = accountsmod.get()
+    blind = mcptools.Ctx(accounts=[acc.name], subjects=False)
+    with pytest.raises(mcptools.ToolError, match="subject"):
+        mcptools._list_mails(blind, mcptools.ListMailsIn(query="expired:ooo"))
+    seeing = mcptools.Ctx(accounts=[acc.name], subjects=True)
+    assert mcptools._list_mails(seeing, mcptools.ListMailsIn(
+        query="expired:ooo"))["total"] == client.get(
+        "/api/mails", params={"q": "expired:ooo"}).json()["total"]
+
+
 def test_the_items_endpoint_and_the_trash_step_with_undo(autobox):
     _analyse()
     items = client.get("/api/expired/mails",

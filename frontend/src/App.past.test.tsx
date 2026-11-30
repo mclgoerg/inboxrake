@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /* Mail past its date inside the whole app: the Overview line (fetched once the
- * scan is done), Review opens the sheet, "Open in All mail" lists `is:expired`,
+ * scan is done), Review opens the sheet, "Open in All mail" lists the ticked reasons,
  * "Show them" lists the kept receipts under their own chip, "Move N to
  * Trash…" is All mail's per-mail step. The cards above it behave as before
  * (the cap, Review 3, Show all 5), and Rule-checkup lists keep their chip. */
@@ -200,7 +200,7 @@ test("Review opens the sheet; Cancel closes it and nothing is moved",
   expect(window.location.hash).toBe("");
 });
 
-test("Open in All mail: the list with is:expired in the filter box",
+test("Open in All mail: the list of the ticked reasons in the filter box",
   async () => {
   mails.mockResolvedValue({ total: 148, offset: 0, ignored: [],
     mails: [mailRow(1, "Your sign-in code")] });
@@ -209,8 +209,9 @@ test("Open in All mail: the list with is:expired in the filter box",
     .getByRole("button", { name: /^Review/ }));
   fireEvent.click(await screen.findByRole("button", { name: "Open in All mail" }));
   await screen.findByText("Your sign-in code");
+  // offers start unticked: the list shows the three ticked reasons only
   expect(mails).toHaveBeenCalledWith(expect.objectContaining(
-    { q: "is:expired" }));
+    { q: "expired:codes,parcels,events" }));
   expect(screen.queryByRole("dialog", { name: "Mail past its date" })).toBeNull();
   expect(window.location.hash).toBe("#/all");
   expect(screen.queryByTestId("checkup-chip")).toBeNull();

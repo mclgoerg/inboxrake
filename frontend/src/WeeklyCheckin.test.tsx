@@ -609,7 +609,7 @@ test("Show them and Open in All mail hand over to the app", async () => {
   expect(navigate).toHaveBeenLastCalledWith({ to: "kept", n: 18 });
   fireEvent.click(s.getByRole("button", { name: "Open in All mail" }));
   expect(navigate).toHaveBeenLastCalledWith({ to: "all",
-    query: "is:expired" });
+    query: "expired:codes,parcels,events" });        // the ticked rows only
 });
 
 /* ------------------------------ replies overdue --------------------------- */

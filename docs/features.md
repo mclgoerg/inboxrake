@@ -566,8 +566,9 @@ notice): "Automatic reply: Your application for …" stays.
 **Move N to Trash…** is the same per-mail step as All mail's
 "Trash selected": the usual confirm (with the Keep-safe box on a big move - the
 "Account & security mails" class stays off by default), the background job and
-Undo. **Open in All mail** shows the list with the filter word `is:expired`
-(every reason, ticked or not; it narrows with other per-mail words, see
+Undo. **Open in All mail** shows the mails of the ticked rows (`expired:events`,
+`expired:codes,offers`, ...); with every row or none ticked it shows the whole
+list, `is:expired` (it narrows with other per-mail words, see
 [Filter syntax](filters.md)); `is:auto` is the same list narrowed to the
 automatic mail (out-of-office replies, delivery failures, read receipts and
 calendar answers), and the filter builder's "automatic mail" button writes it.
