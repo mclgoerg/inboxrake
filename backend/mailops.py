@@ -7330,7 +7330,7 @@ def search_body(query: str, limit: int = 500, acc=None,
 
 MAIL_SORTS = ("date", "size", "sender")
 _MQ_RE = re.compile(r"^(age|size|att|from|domain|folder|is|has|"
-                    r"tag|ai|unread|eng|in|kind|grade):(.*)$")
+                    r"tag|ai|unread|eng|in|kind|grade|expired):(.*)$")
 # `folder:"Receipts 2019"`: the whole name (a plain `folder:` token cannot hold
 # a space), matched exactly - what "Open in All mail" of Your folders uses
 _MQ_FOLDER_Q = re.compile(r'(?:^|\s)folder:"([^"]+)"', re.I)
@@ -7354,7 +7354,9 @@ def parse_mail_query(q: str) -> dict:
     pastdate.py; a per-mail word only, no group or rule word), `is:auto`
     (the automatic mail among those: out-of-office replies, delivery
     failures, read receipts and calendar answers - the same list, narrowed
-    to its last three reasons; per-mail only too),
+    to its last three reasons; per-mail only too), `expired:events,offers`
+    (only those reasons of the list - what Mail past its date's "Open in
+    All mail" uses for the ticked rows; ids as in pastdate.REASONS),
     `kind:ads|orders|shipping|invoices|appointments|jobs|support|accounts`
     (what kind of mail it is, read from
     its subject - see mailkinds.py; a per-mail word only, no group or rule
@@ -7370,7 +7372,7 @@ def parse_mail_query(q: str) -> dict:
                  "folder": None, "folder_exact": None, "read": None,
                  "pinned": False,
                  "in_seconds": None, "expired": False, "auto": False,
-                 "kinds": set(), "ignored": []}
+                 "expired_reasons": set(), "kinds": set(), "ignored": []}
     text = (q or "").strip()
     quoted = _MQ_FOLDER_Q.search(text)
     if quoted:
@@ -7401,6 +7403,9 @@ def parse_mail_query(q: str) -> dict:
             out["expired"] = True
         elif kind == "is" and val == "auto":
             out["auto"] = True
+        elif kind == "expired" and val and all(
+                r in pastdate.REASONS for r in val.split(",")):
+            out["expired_reasons"] |= set(val.split(","))
         elif kind == "kind" and mailkinds.valid(val):
             out["kinds"].add(val)
         elif kind == "has" and val == "pinned":
@@ -7445,6 +7450,8 @@ def list_mails(offset: int = 0, limit: int = 100, sort: str = "date",
     # senders are never among them); worked out before the lock is taken
     expired = pastdate.expired_handles(acc) if f["expired"] else None
     auto = pastdate.auto_handles(acc) if f["auto"] else None   # `is:auto`
+    by_reason = pastdate.reason_handles(acc, f["expired_reasons"]) \
+        if f["expired_reasons"] else None                       # `expired:`
     with acc.lock:
         in_slot = rhythm.slot_matcher(
             slot, acc.state["groups"].get("sender") or {}, time.time()) \
@@ -7459,6 +7466,9 @@ def list_mails(offset: int = 0, limit: int = 100, sort: str = "date",
                     and (m["folder"], m["uid"]) not in expired:
                 continue
             if auto is not None and (m["folder"], m["uid"]) not in auto:
+                continue
+            if by_reason is not None \
+                    and (m["folder"], m["uid"]) not in by_reason:
                 continue
             if f["from_addr"] is not None and m["addr"] != f["from_addr"]:
                 continue

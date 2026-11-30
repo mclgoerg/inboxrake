@@ -27,7 +27,7 @@ import { remindTimes, shortName, tomorrowLabel, weekdayName, whenText,
   daysText } from "../waiting";
 import type { Did } from "../checkin";
 import { ExpiredKept, ExpiredLead, ExpiredList, useExpiredMove,
-  useExpiredPick } from "./ExpiredSheet";
+  useExpiredPick, expiredQuery } from "./ExpiredSheet";
 import { CompareSheet, FindingList, type CheckupHost }
   from "./RuleCheckup";
 import { Avatar, Button, confirmDialog, LINK_ACCENT, Loading, Menu, MenuItem,
@@ -286,7 +286,8 @@ function PastBody({ data, env }: { data: ExpiredResp; env: StepEnv }) {
       <Button disabled={!n || busy || moved > 0} onClick={() => void go()}>
         {t("past.move", { n })}</Button>
       <button type="button" className={`${LINK_ACCENT} coarse:min-h-11`}
-        onClick={() => env.navigate({ to: "all", query: "is:expired" })}>
+        onClick={() => env.navigate({ to: "all",
+          query: expiredQuery(reasons, chosen) })}>
         {t("past.open_all")}</button>
     </div>
   </>);

@@ -675,6 +675,9 @@ def test_the_mail_word_is_not_a_group_or_rule_word():
     r = client.post("/api/rules", json={
         "name": "x", "query": "is:auto", "action": "trash"})
     assert r.status_code == 400, r.text
+    r = client.post("/api/rules", json={
+        "name": "x", "query": "expired:ooo", "action": "trash"})
+    assert r.status_code == 400, r.text
 
 
 def test_an_assistant_without_subject_access_cannot_ask_for_is_auto(autobox):
@@ -686,6 +689,18 @@ def test_an_assistant_without_subject_access_cannot_ask_for_is_auto(autobox):
     got = mcptools._list_mails(seeing, mcptools.ListMailsIn(query="is:auto"))
     assert got["total"] == client.get(
         "/api/mails", params={"q": "is:auto"}).json()["total"]
+
+
+def test_an_assistant_without_subject_access_cannot_ask_for_expired_reasons(
+        autobox):
+    acc = accountsmod.get()
+    blind = mcptools.Ctx(accounts=[acc.name], subjects=False)
+    with pytest.raises(mcptools.ToolError, match="subject"):
+        mcptools._list_mails(blind, mcptools.ListMailsIn(query="expired:ooo"))
+    seeing = mcptools.Ctx(accounts=[acc.name], subjects=True)
+    assert mcptools._list_mails(seeing, mcptools.ListMailsIn(
+        query="expired:ooo"))["total"] == client.get(
+        "/api/mails", params={"q": "expired:ooo"}).json()["total"]
 
 
 def test_the_items_endpoint_and_the_trash_step_with_undo(autobox):

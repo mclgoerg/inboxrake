@@ -4123,9 +4123,9 @@ export default function App() {
       {expiredOpen && expired && (
         <ExpiredSheet key={account} data={expired}
           onClose={() => setExpiredOpen(false)}
-          onOpenAllMail={() => {
+          onOpenAllMail={(query) => {
             setExpiredOpen(false);
-            openAllMailNewest("is:expired");
+            openAllMailNewest(query);
           }}
           onShowKept={() => {
             setExpiredOpen(false);
