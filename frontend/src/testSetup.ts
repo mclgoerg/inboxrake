@@ -9,6 +9,13 @@ import { afterEach, beforeEach } from "vitest";
 // error wins over a bare test timeout.
 configure({ asyncUtilTimeout: 5000 });
 
+// jsdom 31.1 ships window.matchMedia (every query: no match). The suite is
+// written for jsdom without it - the < 1024 layout, the `?.` guards in the app
+// - and stubs it in the tests that need a viewport (vi.stubGlobal), so take
+// the built-in one off again.
+if (typeof window !== "undefined")
+  delete (window as { matchMedia?: unknown }).matchMedia;
+
 // A fragment navigation fires popstate (jsdom: later, as a task of its own).
 // The back stack (`backStack.ts`) would take it for a Back and close the
 // overlays of whatever test is running by then: swallow exactly the ones this
