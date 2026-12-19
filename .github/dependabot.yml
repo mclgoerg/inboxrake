@@ -3,11 +3,15 @@ version: 2
 # (a multi-ecosystem group), so main needs one CI run for all of them.
 # .github/workflows/dependabot-auto-merge.yml merges that PR once the required
 # checks pass, unless it carries a major update. Security updates still come
-# as their own PRs.
+# as their own PRs. The prefix makes the group PR's title a Conventional Commit
+# (the title lint requires one, and it becomes the squash commit); it only works
+# here - Dependabot rejects commit-message on an entry with a group.
 multi-ecosystem-groups:
   weekly:
     schedule:
       interval: weekly
+    commit-message:
+      prefix: "build(deps)"
 updates:
   - package-ecosystem: npm
     directory: /frontend
