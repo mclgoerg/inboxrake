@@ -18,7 +18,7 @@
     "astro": "7.5.2"
   },
   "devDependencies": {
-    "wrangler": "4.174.0"
+    "wrangler": "4.176.0"
   },
   "overrides": {
     "css-select": "^7.0.0",
