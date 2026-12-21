@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.1](https://github.com/mclgoerg/inboxrake/compare/v2.4.0...v2.4.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** refreshed backend and frontend dependencies, including cryptography 51 ([f5adbc3](https://github.com/mclgoerg/inboxrake/commit/f5adbc340a1ca5fca3288ef6cc55830d0ceaea67))
+
 ## [2.4.0](https://github.com/mclgoerg/inboxrake/compare/v2.3.0...v2.4.0) (2026-11-30)
 
 
