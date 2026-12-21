@@ -38,6 +38,15 @@ Conventional Commit history since the last release - merging it
 the version, publishes the versioned image to GHCR, and creates the
 GitHub Release.
 
+Only `feat`, `fix`, `perf` and breaking commits count: weekly Dependabot
+PRs (`build(deps)`), `ci`, `test` and `docs` never open a release PR on
+their own, and the versioned image tags (`X.Y.Z`, `X.Y`, `X`) stay frozen
+at the last release until one exists (`latest` follows `main`). To ship a
+dependency-only release, merge a small PR whose squash message carries an
+override block (see [Release notes](#release-notes)), e.g.
+`fix(deps): refreshed backend and frontend dependencies`; release-please
+then opens the patch release PR.
+
 ## Release notes
 
 release-please writes each changelog entry from the PR **title** alone, so
